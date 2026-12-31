@@ -27,29 +27,57 @@ const botaoUnico = alerta => {
   } catch (e) { return null; }
 };
 
-// Antes de aparecer: deixa invisível para não piscar.
+const invisivel = () => pref("modo") !== "Fechar sozinho";
+
+const janelaDe = alerta => {
+  try { return alerta.view().window(); } catch (e) { return null; }
+};
+const opacidade = (obj, valor) => {
+  try { if (obj) obj.setAlpha_(valor); } catch (e) {}
+};
+
+// "Não mostrar": esconde o alerta e a janela dele (inclusive o fundo escurecido).
+// Qualquer outro alerta volta a ter a janela visível.
+const preparar = alerta => {
+  const janela = janelaDe(alerta);
+  const esconder = pref("enabled") && invisivel() && ehAviso(alerta) && botaoUnico(alerta);
+  if (esconder) {
+    opacidade(alerta.view(), 0);
+    opacidade(janela, 0);
+  } else {
+    opacidade(janela, 1);
+  }
+};
+
 hook("UIAlertController", "viewWillAppear:", (self, orig, animated) => {
   orig(animated);
-  if (!ehAviso(self)) return;
-  const esconder = pref("enabled") && botaoUnico(self);
-  self.view().setAlpha_(esconder ? 0 : 1);
+  preparar(self);
 });
 
 // Depois de aparecer: aciona o botão de fechar.
 hook("UIAlertController", "viewDidAppear:", (self, orig, animated) => {
   orig(animated);
+  preparar(self);
   if (!pref("enabled") || !ehAviso(self)) return;
   const botao = botaoUnico(self);
-  if (pref("debug")) log("aviso de update:", botao ? "fechando" : "sem botão único, deixei na tela");
+  if (pref("debug")) log("aviso de update:", botao ? "fechando (" + pref("modo") + ")" : "sem botão único, deixei na tela");
   if (!botao) return;
+  const janela = janelaDe(self);
   after(0.05, () => {
     try { self.call("_dismissWithAction:", botao); }
     catch (e) { log("não consegui fechar:", String(e)); }
   });
-  // Se não fechar, volta a mostrar: um alerta invisível travaria os toques.
+  // Restaura a janela; se o alerta não fechou, volta a mostrá-lo para não travar os toques.
   after(1.5, () => {
-    try { if (self.view().window()) self.view().setAlpha_(1); } catch (e) {}
+    opacidade(janela, 1);
+    if (janelaDe(self)) opacidade(self.view(), 1);
   });
 });
 
-log("NoBetaBanner 1.2 ativo no iOS", device.system);
+// Registra o tipo do alerta, para um dia bloqueá-lo antes de ser criado.
+hook("SBAlertItemsController", "activateAlertItem:", (self, orig, item) => {
+  if (pref("debug")) log("alerta criado:", String(item.description()).split(/[:;]/)[0]);
+  orig(item);
+});
+
+log("NoBetaBanner 1.3 ativo no iOS", device.system);
