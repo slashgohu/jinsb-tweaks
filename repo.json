@@ -1,0 +1,16 @@
+{
+ "name": "Meus Tweaks",
+ "description": "Tweaks para o jinsb.",
+ "packages": [
+  {
+   "id": "br.tweak.nobetabanner",
+   "name": "NoBetaBanner",
+   "version": "1.0",
+   "description": "Esconde o aviso de atualização disponível do iOS beta.",
+   "section": "Sistema",
+   "file": "packages/br.tweak.nobetabanner-1.0.json",
+   "sha256": "eda7cd3769700e06395fb5dce7c908699c3b56e5cae6cdce5a112a12ccc3bc79"
+  }
+ ],
+ "icon": "icon.png"
+}
