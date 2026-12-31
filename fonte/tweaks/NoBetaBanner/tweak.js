@@ -1,13 +1,10 @@
-// NoBetaBanner - esconde o aviso "há uma atualização disponível" do iOS beta.
-// Cobre os dois caminhos do SpringBoard: alerta (pop-up) e notificação (banner).
+// NoBetaBanner - fecha sozinho o alerta "há uma atualização disponível" do iOS beta.
+// O alerta é um UIAlertController numa SBAlertItemWindow; o texto só é confiável nele.
 
-// Textos do aviso, em português e inglês.
 const TEXTOS = [
   /new (iOS|iPadOS) update is (now )?available/i,
-  /update from the (current )?(iOS|iPadOS).*beta/i,
+  /update from the (iOS|iPadOS).*beta/i,
   /(nova )?atualiza[cç][aã]o d[oe] (iOS|iPadOS).*dispon[ií]vel/i,
-  /atualize (a partir )?d[ao].*beta/i,
-  /(iOS|iPadOS) [\d.]+ .*(is now available|est[aá] dispon[ií]vel)/i,
 ];
 
 const ler = (obj, nome) => {
@@ -17,48 +14,42 @@ const ler = (obj, nome) => {
   } catch (e) { return ""; }
 };
 
-const bate = texto => TEXTOS.some(r => r.test(texto));
+const ehAviso = alerta => {
+  const texto = ler(alerta, "title") + " " + ler(alerta, "message");
+  return TEXTOS.some(r => r.test(texto));
+};
 
-function bloquear(origem, texto) {
-  const sim = bate(texto);
-  if (pref("debug") && texto.trim()) log(origem, sim ? "[AVISO DE UPDATE]" : "[outro]", texto);
-  return sim && pref("enabled");
-}
-
-// 1) Pop-up (alerta do sistema)
-const textoDoAlerta = item =>
-  [ler(item, "alertHeader"), ler(item, "alertMessage"), ler(item, "alertSource")].join(" ");
-
-hook("SBAlertItemsController", "activateAlertItem:", (self, orig, item) => {
-  if (!bloquear("alerta", textoDoAlerta(item))) orig(item);
-});
-hook("SBAlertItemsController", "activateAlertItem:animated:", (self, orig, item, animated) => {
-  if (!bloquear("alerta", textoDoAlerta(item))) orig(item, animated);
-});
-
-// 2) Banner de notificação
-hook("NCNotificationDispatcher", "postNotificationWithRequest:", (self, orig, req) => {
-  let texto = "";
+// Só age se houver um único botão ("Close"/"Fechar"), para nunca escolher outra ação.
+const botaoUnico = alerta => {
   try {
-    const c = req.content();
-    texto = [ler(c, "title"), ler(c, "message"), ler(req, "sectionIdentifier")].join(" ");
-  } catch (e) {}
-  if (!bloquear("notificacao", texto)) orig(req);
+    const acoes = alerta.actions();
+    return acoes.length === 1 && alerta.respondsToSelector_("_dismissWithAction:") ? acoes[0] : null;
+  } catch (e) { return null; }
+};
+
+// Antes de aparecer: deixa invisível para não piscar.
+hook("UIAlertController", "viewWillAppear:", (self, orig, animated) => {
+  orig(animated);
+  if (!ehAviso(self)) return;
+  const esconder = pref("enabled") && botaoUnico(self);
+  self.view().setAlpha_(esconder ? 0 : 1);
 });
 
-log("NoBetaBanner ativo no iOS", device.system);
-
-// Diagnóstico: procura o aviso na tela e registra quais views o mostram.
-const vistos = {};
-every(2, () => {
-  if (!pref("debug")) return;
-  for (const label of views("UILabel")) {
-    const texto = ler(label, "text");
-    if (!bate(texto)) continue;
-    const cadeia = [];
-    for (let v = label; v && cadeia.length < 25; v = v.superview())
-      cadeia.push(String(v.description()).split(/[:;]/)[0].replace("<", ""));
-    const caminho = cadeia.join(" < ");
-    if (!vistos[caminho]) { vistos[caminho] = true; log("[NA TELA]", texto, "|", caminho); }
-  }
+// Depois de aparecer: aciona o botão de fechar.
+hook("UIAlertController", "viewDidAppear:", (self, orig, animated) => {
+  orig(animated);
+  if (!pref("enabled") || !ehAviso(self)) return;
+  const botao = botaoUnico(self);
+  if (pref("debug")) log("aviso de update:", botao ? "fechando" : "sem botão único, deixei na tela");
+  if (!botao) return;
+  after(0.05, () => {
+    try { self.call("_dismissWithAction:", botao); }
+    catch (e) { log("não consegui fechar:", String(e)); }
+  });
+  // Se não fechar, volta a mostrar: um alerta invisível travaria os toques.
+  after(1.5, () => {
+    try { if (self.view().window()) self.view().setAlpha_(1); } catch (e) {}
+  });
 });
+
+log("NoBetaBanner 1.2 ativo no iOS", device.system);

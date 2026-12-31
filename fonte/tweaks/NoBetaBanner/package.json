@@ -1,12 +1,12 @@
 {
   "id": "br.tweak.nobetabanner",
   "name": "NoBetaBanner",
-  "version": "1.1",
+  "version": "1.2",
   "section": "Sistema",
   "description": "Esconde o aviso de atualização disponível do iOS beta.",
   "prefs": [
     { "key": "enabled", "title": "Bloquear o aviso", "kind": "switch", "default": true },
-    { "key": "debug", "title": "Registrar avisos no log", "kind": "switch", "default": true },
-    { "kind": "note", "title": "Não desativa nem remove atualizações; só esconde o aviso." }
+    { "key": "debug", "title": "Registrar no log", "kind": "switch", "default": true },
+    { "kind": "note", "title": "Não desativa nem remove atualizações; só fecha o aviso." }
   ]
 }
