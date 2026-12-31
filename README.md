@@ -16,3 +16,7 @@ Blocks the "new iOS update available" alert on iOS betas. Updates are not disabl
 ## Build
 
     python3 <jinsb>/tools/make_source.py source -o .
+
+## PadDock (experimental)
+
+iPad-style dock: number of apps, recent apps, separator and App Library shortcut.

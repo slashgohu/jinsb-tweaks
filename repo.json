@@ -11,6 +11,16 @@
    "section": "System",
    "file": "packages/br.tweak.nobetabanner-1.4.json",
    "sha256": "998367bf8d39f4246056dd8accc695b981f12ab4c95638308d0e9b200dc2429f"
+  },
+  {
+   "id": "gohu.paddock",
+   "name": "PadDock",
+   "version": "0.1",
+   "author": "gohu",
+   "description": "Experimental: iPad-style dock on the iPhone.",
+   "section": "Dock",
+   "file": "packages/gohu.paddock-0.1.json",
+   "sha256": "7d7208e44a39af003f227c373b14e73f459d6d52a260f0b2a0d5a58175623171"
   }
  ],
  "icon": "icon.png"

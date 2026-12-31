@@ -1,0 +1,51 @@
+{
+ "id": "gohu.paddock",
+ "name": "PadDock",
+ "version": "0.1",
+ "author": "gohu",
+ "description": "Experimental: iPad-style dock on the iPhone.",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "apps",
+   "title": "Apps in the dock",
+   "kind": "slider",
+   "default": 5,
+   "min": 4,
+   "max": 8,
+   "step": 1
+  },
+  {
+   "key": "recents",
+   "title": "Recent apps",
+   "kind": "slider",
+   "default": 2,
+   "min": 0,
+   "max": 3,
+   "step": 1
+  },
+  {
+   "key": "divider",
+   "title": "Separator",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "library",
+   "title": "App Library shortcut",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "debug",
+   "title": "Write to the log",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "kind": "note",
+   "title": "Respring after changing the number of recent apps. Icons are never removed from the dock."
+  }
+ ],
+ "script": "// PadDock - iPad-style floating dock on the iPhone (experimental).\nlet on = true;\nconst apps = () => Math.round(Number(pref(\"apps\")));\nconst recents = () => Math.round(Number(pref(\"recents\")));\nconst debug = (...a) => { if (pref(\"debug\")) log(...a); };\n\nconst supported = always(\"+SBFloatingDockController\", \"isFloatingDockSupported\", 1);\nhook(\"SBFloatingDockDefaults\", \"recentsEnabled\", (self, orig) => on ? recents() > 0 : orig());\nhook(\"SBFloatingDockDefaults\", \"appLibraryEnabled\", (self, orig) => on ? !!pref(\"library\") : orig());\nhook(\"SBFloatingDockSuggestionsViewController\", \"maxNumberOfIcons\", (self, orig) => on ? recents() : orig());\n\n// Room for more apps. The dock's model is only ever sized to hold at least the icons already in it.\nfunction resize(list) {\n  const layout = list.layout(), model = list.model();\n  if (!layout || !model) return;\n  const count = Math.max(on ? apps() : 4, Number(model.numberOfIcons()));\n  const config = layout.layoutConfiguration();\n  let changed = false;\n  if (config && config.numberOfPortraitRows() === 1 && config.numberOfPortraitColumns() !== count) {\n    config.setNumberOfPortraitColumns_(count); changed = true;\n  }\n  if (Number(model.maxNumberOfIcons()) !== count && model.respondsToSelector_(\"changeGridSize:options:\")) {\n    model.call(\"changeGridSize:options:\", [count, 1], 0); changed = true;\n  }\n  if (changed) { list.setIconsNeedLayout(); list.layoutIconsNow(); debug(\"dock resized to\", count); }\n}\n\nlet last = \"\";\nfunction apply() {\n  const docks = views(\"SBFloatingDockView\"), lists = views(\"SBFloatingDockIconListView\");\n  const state = docks.length + \" floating dock(s), \" + lists.length + \" icon list(s)\";\n  if (state !== last) { last = state; debug(state); }\n  for (const list of lists) {\n    try { resize(list); } catch (e) { debug(\"resize:\", String(e)); }\n  }\n  for (const dock of docks) {\n    try {\n      const line = dock.respondsToSelector_(\"dividerView\") ? dock.dividerView() : null;\n      if (!line) continue;\n      const hide = on && !pref(\"divider\");\n      whenGone(line, \"setHidden:\", 0);\n      line.setHidden_(hide);\n    } catch (e) { debug(\"divider:\", String(e)); }\n  }\n}\n\n// What iOS 27 offers for the dock, for the next version.\nfunction dump() {\n  for (const name of [\"SBFloatingDockController\", \"SBFloatingDockViewController\", \"SBFloatingDockView\",\n      \"SBFloatingDockSuggestionsModel\", \"SBFloatingDockSuggestionsViewController\", \"SBFloatingDockIconListView\",\n      \"SBDockSuggestionsIconListView\", \"SBIconController\", \"SBHIconManager\", \"SBWindowScene\"]) {\n    const c = cls(name);\n    if (!c) { log(\"[DUMP]\", name, \"missing\"); continue; }\n    const wanted = /^SBFloatingDock|^SBDockSugg/.test(name) ? /init|max|recent|librar|divider|support|present/i : /floatingdock/i;\n    for (const line of String(c._shortMethodDescription()).split(\"\\n\"))\n      if (wanted.test(line)) log(\"[DUMP]\", name, line.trim());\n  }\n}\n\napply();\nif (pref(\"debug\")) after(2, dump);\nevery(5, apply);\nonPrefs(apply);\nonSwitch(state => { on = state; if (supported) supported(state); apply(); });\n"
+}

@@ -1,0 +1,16 @@
+{
+  "id": "gohu.paddock",
+  "name": "PadDock",
+  "version": "0.1",
+  "author": "gohu",
+  "section": "Dock",
+  "description": "Experimental: iPad-style dock on the iPhone.",
+  "prefs": [
+    { "key": "apps", "title": "Apps in the dock", "kind": "slider", "default": 5, "min": 4, "max": 8, "step": 1 },
+    { "key": "recents", "title": "Recent apps", "kind": "slider", "default": 2, "min": 0, "max": 3, "step": 1 },
+    { "key": "divider", "title": "Separator", "kind": "switch", "default": true },
+    { "key": "library", "title": "App Library shortcut", "kind": "switch", "default": true },
+    { "key": "debug", "title": "Write to the log", "kind": "switch", "default": true },
+    { "kind": "note", "title": "Respring after changing the number of recent apps. Icons are never removed from the dock." }
+  ]
+}
