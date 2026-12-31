@@ -1,15 +1,16 @@
 {
- "name": "Meus Tweaks",
- "description": "Tweaks para o jinsb.",
+ "name": "gohu’s tweaks",
+ "description": "Tweaks for jinsb.",
  "packages": [
   {
    "id": "br.tweak.nobetabanner",
    "name": "NoBetaBanner",
-   "version": "1.3",
-   "description": "Esconde o aviso de atualização disponível do iOS beta.",
-   "section": "Sistema",
-   "file": "packages/br.tweak.nobetabanner-1.3.json",
-   "sha256": "bd92c9a4077b168cfd88bd2efc0faf18697033e19dfc75bc27ad32aa67835b31"
+   "version": "1.4",
+   "author": "gohu",
+   "description": "Blocks the \"new iOS update available\" alert on iOS betas.",
+   "section": "System",
+   "file": "packages/br.tweak.nobetabanner-1.4.json",
+   "sha256": "998367bf8d39f4246056dd8accc695b981f12ab4c95638308d0e9b200dc2429f"
   }
  ],
  "icon": "icon.png"

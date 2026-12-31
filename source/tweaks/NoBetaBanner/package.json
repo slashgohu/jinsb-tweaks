@@ -1,0 +1,36 @@
+{
+  "id": "br.tweak.nobetabanner",
+  "name": "NoBetaBanner",
+  "version": "1.4",
+  "section": "System",
+  "description": "Blocks the \"new iOS update available\" alert on iOS betas.",
+  "prefs": [
+    {
+      "key": "enabled",
+      "title": "Block the alert",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "modo",
+      "title": "How to block it",
+      "kind": "choice",
+      "default": "Hide",
+      "options": [
+        "Hide",
+        "Auto-close"
+      ]
+    },
+    {
+      "key": "debug",
+      "title": "Write to the log",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "Updates are not disabled or removed; only the alert is blocked."
+    }
+  ],
+  "author": "gohu"
+}
