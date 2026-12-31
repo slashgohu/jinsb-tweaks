@@ -47,3 +47,18 @@ hook("NCNotificationDispatcher", "postNotificationWithRequest:", (self, orig, re
 });
 
 log("NoBetaBanner ativo no iOS", device.system);
+
+// Diagnóstico: procura o aviso na tela e registra quais views o mostram.
+const vistos = {};
+every(2, () => {
+  if (!pref("debug")) return;
+  for (const label of views("UILabel")) {
+    const texto = ler(label, "text");
+    if (!bate(texto)) continue;
+    const cadeia = [];
+    for (let v = label; v && cadeia.length < 25; v = v.superview())
+      cadeia.push(String(v.description()).split(/[:;]/)[0].replace("<", ""));
+    const caminho = cadeia.join(" < ");
+    if (!vistos[caminho]) { vistos[caminho] = true; log("[NA TELA]", texto, "|", caminho); }
+  }
+});

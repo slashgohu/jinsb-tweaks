@@ -5,11 +5,11 @@
   {
    "id": "br.tweak.nobetabanner",
    "name": "NoBetaBanner",
-   "version": "1.0",
+   "version": "1.1",
    "description": "Esconde o aviso de atualização disponível do iOS beta.",
    "section": "Sistema",
-   "file": "packages/br.tweak.nobetabanner-1.0.json",
-   "sha256": "eda7cd3769700e06395fb5dce7c908699c3b56e5cae6cdce5a112a12ccc3bc79"
+   "file": "packages/br.tweak.nobetabanner-1.1.json",
+   "sha256": "5ac5dedeb40ab4e3e46e2330ba1a9d18e5346f88132d64e9dd11888a79ce72a3"
   }
  ],
  "icon": "icon.png"

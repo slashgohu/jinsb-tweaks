@@ -1,7 +1,7 @@
 {
   "id": "br.tweak.nobetabanner",
   "name": "NoBetaBanner",
-  "version": "1.0",
+  "version": "1.1",
   "section": "Sistema",
   "description": "Esconde o aviso de atualização disponível do iOS beta.",
   "prefs": [
