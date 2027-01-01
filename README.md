@@ -20,3 +20,5 @@ Blocks the "new iOS update available" alert on iOS betas. Updates are not disabl
 ## PadDock (experimental)
 
 iPad-style dock: number of apps, recent apps, separator and App Library shortcut.
+
+With Atria on, set the number of apps in Atria (Dock > Columns).

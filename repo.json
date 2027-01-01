@@ -15,12 +15,12 @@
   {
    "id": "gohu.paddock",
    "name": "PadDock",
-   "version": "0.1",
+   "version": "0.2",
    "author": "gohu",
    "description": "Experimental: iPad-style dock on the iPhone.",
    "section": "Dock",
-   "file": "packages/gohu.paddock-0.1.json",
-   "sha256": "7d7208e44a39af003f227c373b14e73f459d6d52a260f0b2a0d5a58175623171"
+   "file": "packages/gohu.paddock-0.2.json",
+   "sha256": "3e2f7e25c1ee7e4424b133a69bb48a031ddabe969f5edd9e6d2d2f7c37ae643c"
   }
  ],
  "icon": "icon.png"

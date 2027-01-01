@@ -1,5 +1,5 @@
 // PadDock - iPad-style floating dock on the iPhone (experimental).
-let on = true;
+let on = true, atria = false;
 const apps = () => Math.round(Number(pref("apps")));
 const recents = () => Math.round(Number(pref("recents")));
 const debug = (...a) => { if (pref("debug")) log(...a); };
@@ -11,6 +11,11 @@ hook("SBFloatingDockSuggestionsViewController", "maxNumberOfIcons", (self, orig)
 
 // Room for more apps. The dock's model is only ever sized to hold at least the icons already in it.
 function resize(list) {
+  // Atria lays out the dock itself. Two tweaks resizing it keep undoing each other, so leave the size to Atria.
+  if (list.respondsToSelector_("_atriaEnsureNativeLayout")) {
+    if (!atria) { atria = true; debug("Atria is loaded: dock size is set in Atria (Dock > Columns)"); }
+    return;
+  }
   const layout = list.layout(), model = list.model();
   if (!layout || !model) return;
   const count = Math.max(on ? apps() : 4, Number(model.numberOfIcons()));

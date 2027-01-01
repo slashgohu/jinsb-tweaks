@@ -1,7 +1,7 @@
 {
   "id": "gohu.paddock",
   "name": "PadDock",
-  "version": "0.1",
+  "version": "0.2",
   "author": "gohu",
   "section": "Dock",
   "description": "Experimental: iPad-style dock on the iPhone.",
@@ -11,6 +11,6 @@
     { "key": "divider", "title": "Separator", "kind": "switch", "default": true },
     { "key": "library", "title": "App Library shortcut", "kind": "switch", "default": true },
     { "key": "debug", "title": "Write to the log", "kind": "switch", "default": true },
-    { "kind": "note", "title": "Respring after changing the number of recent apps. Icons are never removed from the dock." }
+    { "kind": "note", "title": "Respring after changing the number of recent apps. Icons are never removed from the dock. With Atria on, set the number of apps in Atria: Dock > Columns." }
   ]
 }
