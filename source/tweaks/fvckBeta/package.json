@@ -1,7 +1,7 @@
 {
   "id": "br.tweak.nobetabanner",
-  "name": "NoBetaBanner",
-  "version": "1.4",
+  "name": "fvckBeta",
+  "version": "1.5",
   "section": "System",
   "description": "Blocks the \"new iOS update available\" alert on iOS betas.",
   "prefs": [

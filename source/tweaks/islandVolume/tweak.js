@@ -1,4 +1,4 @@
-// VolumeSliders - media and ringer sliders that grow out of the Dynamic Island.
+// islandVolume - media and ringer sliders that grow out of the Dynamic Island.
 const ROWS = [["Audio/Video", "speaker.fill"], ["Ringtone", "bell.fill"]];
 const ISLAND = { width: 126, height: 37, top: 11 };
 const HEIGHT = 148;
@@ -151,4 +151,4 @@ hook("SBVolumeControl", "_presentVolumeHUDWithVolume:", (self, orig, volume) => 
   if (!(on && panel && pref("hidehud"))) orig(volume);
 });
 onSwitch(state => { on = state; if (!state) remove(); });
-debug("VolumeSliders 0.2 ready");
+debug("islandVolume 0.3 ready");

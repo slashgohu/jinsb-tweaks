@@ -1,4 +1,4 @@
-// NoBetaBanner - blocks the "new iOS update available" alert on iOS betas.
+// fvckBeta - blocks the "new iOS update available" alert on iOS betas.
 // The alert is a UIAlertController in an SBAlertItemWindow; its text is only reliable there.
 
 // English and Portuguese texts of the alert.
@@ -81,4 +81,4 @@ hook("SBAlertItemsController", "activateAlertItem:", (self, orig, item) => {
   orig(item);
 });
 
-log("NoBetaBanner 1.4 running on iOS", device.system);
+log("fvckBeta 1.5 running on iOS", device.system);

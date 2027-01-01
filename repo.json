@@ -4,33 +4,25 @@
  "packages": [
   {
    "id": "br.tweak.nobetabanner",
-   "name": "NoBetaBanner",
-   "version": "1.4",
+   "name": "fvckBeta",
+   "version": "1.5",
    "author": "gohu",
    "description": "Blocks the \"new iOS update available\" alert on iOS betas.",
    "section": "System",
-   "file": "packages/br.tweak.nobetabanner-1.4.json",
-   "sha256": "998367bf8d39f4246056dd8accc695b981f12ab4c95638308d0e9b200dc2429f"
-  },
-  {
-   "id": "gohu.paddock",
-   "name": "PadDock",
-   "version": "0.3",
-   "author": "gohu",
-   "description": "Experimental: iPad-style dock on the iPhone.",
-   "section": "Dock",
-   "file": "packages/gohu.paddock-0.3.json",
-   "sha256": "ec1e5d01159f58aad6695f08a7ac0a2aabbec7fd0675a086fac7f02812e48a3e"
+   "file": "packages/br.tweak.nobetabanner-1.5.json",
+   "sha256": "8b2b0a7cbc9304f4cbf1da4de09570d1391fc013d4301006e70880106fb85a57",
+   "icon": "icons/br.tweak.nobetabanner.png"
   },
   {
    "id": "gohu.volumesliders",
-   "name": "VolumeSliders",
-   "version": "0.2",
+   "name": "islandVolume",
+   "version": "0.3",
    "author": "gohu",
    "description": "Media and ringer sliders that open from the Dynamic Island.",
    "section": "Sound",
-   "file": "packages/gohu.volumesliders-0.2.json",
-   "sha256": "f29f1adc3f2b3df44d75c51a8c786e387893e4d6c290c354dedb46235c810107"
+   "file": "packages/gohu.volumesliders-0.3.json",
+   "sha256": "fd5ee8b99bc920e34ec249ffd734c7745ded55a0281e79efdf0f0812b62e0b52",
+   "icon": "icons/gohu.volumesliders.png"
   }
  ],
  "icon": "icon.png"
