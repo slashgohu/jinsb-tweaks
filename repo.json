@@ -25,12 +25,12 @@
   {
    "id": "gohu.volumesliders",
    "name": "VolumeSliders",
-   "version": "0.1",
+   "version": "0.2",
    "author": "gohu",
-   "description": "Experimental: separate media and ringer sliders when you press a volume button.",
+   "description": "Media and ringer sliders that open from the Dynamic Island.",
    "section": "Sound",
-   "file": "packages/gohu.volumesliders-0.1.json",
-   "sha256": "35eb1aed2e8ddf7709af0981162975ec7f69921b77040e76d44ebcd77637105e"
+   "file": "packages/gohu.volumesliders-0.2.json",
+   "sha256": "f29f1adc3f2b3df44d75c51a8c786e387893e4d6c290c354dedb46235c810107"
   }
  ],
  "icon": "icon.png"

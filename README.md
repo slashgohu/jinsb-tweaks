@@ -25,4 +25,4 @@ With Atria on, set the number of apps in Atria (Dock > Columns).
 
 ## VolumeSliders (experimental)
 
-Separate media and ringer sliders when you press a volume button.
+Media and ringer sliders that open from the Dynamic Island when you press a volume button.
