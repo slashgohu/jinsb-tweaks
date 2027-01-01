@@ -1,0 +1,13 @@
+{
+  "id": "gohu.volumesliders",
+  "name": "VolumeSliders",
+  "version": "0.1",
+  "author": "gohu",
+  "section": "Sound",
+  "description": "Experimental: separate media and ringer sliders when you press a volume button.",
+  "prefs": [
+    { "key": "seconds", "title": "Seconds on screen", "kind": "slider", "default": 4, "min": 2, "max": 10, "step": 1 },
+    { "key": "hidehud", "title": "Hide the iOS volume HUD", "kind": "switch", "default": false },
+    { "key": "debug", "title": "Write to the log", "kind": "switch", "default": true }
+  ]
+}

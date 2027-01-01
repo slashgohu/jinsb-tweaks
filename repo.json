@@ -21,6 +21,16 @@
    "section": "Dock",
    "file": "packages/gohu.paddock-0.3.json",
    "sha256": "ec1e5d01159f58aad6695f08a7ac0a2aabbec7fd0675a086fac7f02812e48a3e"
+  },
+  {
+   "id": "gohu.volumesliders",
+   "name": "VolumeSliders",
+   "version": "0.1",
+   "author": "gohu",
+   "description": "Experimental: separate media and ringer sliders when you press a volume button.",
+   "section": "Sound",
+   "file": "packages/gohu.volumesliders-0.1.json",
+   "sha256": "35eb1aed2e8ddf7709af0981162975ec7f69921b77040e76d44ebcd77637105e"
   }
  ],
  "icon": "icon.png"

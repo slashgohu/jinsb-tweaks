@@ -22,3 +22,7 @@ Blocks the "new iOS update available" alert on iOS betas. Updates are not disabl
 iPad-style dock: number of apps, recent apps, separator and App Library shortcut.
 
 With Atria on, set the number of apps in Atria (Dock > Columns).
+
+## VolumeSliders (experimental)
+
+Separate media and ringer sliders when you press a volume button.

@@ -1,0 +1,32 @@
+{
+ "id": "gohu.volumesliders",
+ "name": "VolumeSliders",
+ "version": "0.1",
+ "author": "gohu",
+ "description": "Experimental: separate media and ringer sliders when you press a volume button.",
+ "section": "Sound",
+ "prefs": [
+  {
+   "key": "seconds",
+   "title": "Seconds on screen",
+   "kind": "slider",
+   "default": 4,
+   "min": 2,
+   "max": 10,
+   "step": 1
+  },
+  {
+   "key": "hidehud",
+   "title": "Hide the iOS volume HUD",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "debug",
+   "title": "Write to the log",
+   "kind": "switch",
+   "default": true
+  }
+ ],
+ "script": "// VolumeSliders - horizontal media and ringer sliders on a volume button press (prototype).\nconst ROWS = [[\"Media\", \"Audio/Video\"], [\"Ringer\", \"Ringtone\"]];\nconst ROW = 62, TOP = 60;\nlet on = true, panel = null, stop = null, hideAt = 0;\nconst debug = (...a) => { if (pref(\"debug\")) log(...a); };\nconst av = () => cls(\"AVSystemController\").sharedAVSystemController();\nconst color = name => cls(\"UIColor\")[name]();\n\n// The current volume, or null where this iOS does not let a script read it.\nfunction read(category) {\n  try {\n    const c = av();\n    if (c.respondsToSelector_(\"volumeForCategory:\")) return Number(c.call(\"volumeForCategory:\", category));\n  } catch (e) { debug(\"read\", category, String(e)); }\n  return null;\n}\n\nfunction build() {\n  const dock = views(\"SBDockView\")[0] || views(\"SBFloatingDockView\")[0] || views(\"SBIconListView\")[0];\n  if (!dock || !dock.window()) { debug(\"no home screen window yet\"); return null; }\n  const width = Math.min(device.width - 32, 360);\n  const frame = [(device.width - width) / 2, TOP, width, ROWS.length * ROW + 12];\n  const win = cls(\"UIWindow\").alloc().initWithWindowScene_(dock.window().windowScene());\n  win.setFrame_(frame);\n  win.setWindowLevel_(2100);\n  win.setBackgroundColor_(color(\"blackColor\"));\n  win.layer().setCornerRadius_(24);\n  win.setClipsToBounds_(true);\n  whenGone(win, \"setHidden:\", 1);                  // never leave the panel on screen without the app\n  const rows = ROWS.map(([title, category], i) => {\n    const label = cls(\"UILabel\").alloc().initWithFrame_([18, 10 + i * ROW, width - 36, 20]);\n    label.setText_(title);\n    label.setTextColor_(color(\"whiteColor\"));\n    win.addSubview_(label);\n    const slider = cls(\"UISlider\").alloc().initWithFrame_([18, 34 + i * ROW, width - 36, 31]);\n    win.addSubview_(slider);\n    return { category, slider, value: 0.5 };\n  });\n  return { win, rows };\n}\n\nfunction hide() {\n  if (stop) { stop(); stop = null; }\n  if (panel) panel.win.setHidden_(true);\n}\n\n// While the panel is up: apply a slider that moved, then hide when nothing happened for a while.\nfunction tick() {\n  for (const row of panel.rows) {\n    const value = Number(row.slider.value());\n    if (row.slider.isTracking()) hideAt = Date.now() + Number(pref(\"seconds\")) * 1000;\n    if (Math.abs(value - row.value) < 0.01) continue;\n    row.value = value;\n    const ok = av().setVolumeTo_forCategory_(value, row.category);\n    debug(\"set\", row.category, value.toFixed(2), \"->\", ok);\n  }\n  if (Date.now() > hideAt) hide();\n}\n\nfunction show() {\n  if (!on) return;\n  try {\n    if (!panel) panel = build();\n    if (!panel) return;\n    for (const row of panel.rows) {\n      if (row.slider.isTracking()) continue;\n      const now = read(row.category);\n      if (now === null) continue;\n      row.value = now;\n      row.slider.setValue_(now);\n    }\n    hideAt = Date.now() + Number(pref(\"seconds\")) * 1000;\n    panel.win.setHidden_(false);\n    if (!stop) stop = every(0.15, () => {\n      try { tick(); } catch (e) { debug(\"tick:\", String(e)); hide(); }\n    });\n  } catch (e) { debug(\"panel:\", String(e)); hide(); }\n}\n\nfor (const name of [\"increaseVolume\", \"decreaseVolume\"]) {\n  hook(\"SBVolumeControl\", name, (self, orig) => { orig(); after(0.05, show); });\n}\nhook(\"SBVolumeControl\", \"_presentVolumeHUDWithVolume:\", (self, orig, volume) => {\n  if (!(on && panel && pref(\"hidehud\"))) orig(volume);\n});\nonSwitch(state => { on = state; if (!state) hide(); });\ndebug(\"VolumeSliders 0.1 ready\");\n"
+}
