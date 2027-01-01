@@ -1,7 +1,7 @@
 {
   "id": "gohu.paddock",
   "name": "PadDock",
-  "version": "0.2",
+  "version": "0.3",
   "author": "gohu",
   "section": "Dock",
   "description": "Experimental: iPad-style dock on the iPhone.",

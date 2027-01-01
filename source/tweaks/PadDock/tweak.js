@@ -1,5 +1,5 @@
 // PadDock - iPad-style floating dock on the iPhone (experimental).
-let on = true, atria = false;
+let on = true, atria = false, fitted = "";
 const apps = () => Math.round(Number(pref("apps")));
 const recents = () => Math.round(Number(pref("recents")));
 const debug = (...a) => { if (pref("debug")) log(...a); };
@@ -30,6 +30,22 @@ function resize(list) {
   if (changed) { list.setIconsNeedLayout(); list.layoutIconsNow(); debug("dock resized to", count); }
 }
 
+// Shrinks the icons when they are closer together than they are wide, so they do not pile up.
+function fit(list) {
+  const icons = list.subviews().filter(v => v.respondsToSelector_("iconImageSize") && !v.isHidden());
+  if (icons.length < 2) return;
+  const xs = icons.map(v => v.center()[0]).sort((a, b) => a - b);
+  const pitch = Math.min(...xs.slice(1).map((x, i) => x - xs[i]).filter(d => d > 1));
+  const width = icons[0].bounds()[2];
+  if (!isFinite(pitch) || !width) return;
+  const scale = on ? Math.max(0.5, Math.min(1, pitch * 0.9 / width)) : 1;
+  for (const icon of icons) {
+    icon.setTransform_([scale, 0, 0, scale, 0, 0]);
+  }
+  const note = "icons " + icons.length + ", width " + Math.round(width) + ", apart " + Math.round(pitch) + ", scale " + scale.toFixed(2);
+  if (note !== fitted) { fitted = note; debug(note); }
+}
+
 let last = "";
 function apply() {
   const docks = views("SBFloatingDockView"), lists = views("SBFloatingDockIconListView");
@@ -37,6 +53,7 @@ function apply() {
   if (state !== last) { last = state; debug(state); }
   for (const list of lists) {
     try { resize(list); } catch (e) { debug("resize:", String(e)); }
+    try { fit(list); } catch (e) { debug("fit:", String(e)); }
   }
   for (const dock of docks) {
     try {
@@ -64,6 +81,6 @@ function dump() {
 
 apply();
 if (pref("debug")) after(2, dump);
-every(5, apply);
+every(2, apply);
 onPrefs(apply);
 onSwitch(state => { on = state; if (supported) supported(state); apply(); });
