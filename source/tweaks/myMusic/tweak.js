@@ -131,15 +131,60 @@ function up(side) {
   fired[side] = false;
 }
 
+// What the press object of SBVolumeHardwareButton says: "down", "up" or null (cannot tell).
+function phaseOf(event) {
+  try {
+    if (!event) return null;
+    let phase = null;
+    if (event.respondsToSelector_("state")) {           // a gesture recognizer
+      const s = Number(event.state());
+      return s === 1 ? "down" : s >= 3 ? "up" : null;
+    }
+    if (event.respondsToSelector_("phase")) phase = Number(event.phase());
+    else if (event.respondsToSelector_("allPresses")) phase = Number(event.allPresses().anyObject().phase());
+    return phase === 0 ? "down" : phase === 3 || phase === 4 ? "up" : null;
+  } catch (e) { debug("phase:", String(e)); return null; }
+}
+
+// Both ways into a press may fire for the same one: the second is ignored.
+const since = { up: 0, down: 0 };
+function pressDown(side, self, upName) {
+  if (held[side] && Date.now() - since[side] < 150) return;
+  since[side] = Date.now();
+  down(side, self, upName);
+}
+function pressUp(side) { if (held[side]) up(side); }
+
 for (const [side, name] of [["up", "volumeIncreasePress"], ["down", "volumeDecreasePress"]]) {
   hook("SBVolumeHardwareButtonActions", name + "DownWithModifiers:", (self, orig, modifiers) => {
-    try { down(side, self, name + "Up"); } catch (e) { debug("down:", String(e)); }
+    try { debug("actions down", side); pressDown(side, self, name + "Up"); } catch (e) { debug("down:", String(e)); }
     orig(modifiers);
   });
   hook("SBVolumeHardwareButtonActions", name + "Up", (self, orig) => {
     orig();
-    up(side);
+    debug("actions up", side);
+    pressUp(side);
+  });
+  hook("SBVolumeHardwareButton", name + ":", (self, orig, event) => {
+    try {
+      const phase = phaseOf(event);
+      debug("button", side, String(phase), event ? String(event.description()).slice(0, 160) : "no event");
+      // the release arrives through this same method, so it counts as the "up" one
+      if (phase === "down") pressDown(side, self, name + ":");
+      else if (phase === "up") pressUp(side);
+    } catch (e) { debug("button:", String(e)); }
+    orig(event);
   });
 }
+
+// Which of these this iOS has, for the log.
+for (const name of ["SBVolumeHardwareButton", "SBVolumeHardwareButtonActions"]) {
+  try {
+    const c = cls(name);
+    if (!c) { debug("[DUMP]", name, "missing"); continue; }
+    for (const line of String(c._shortMethodDescription()).split("\n"))
+      if (/volume/i.test(line)) debug("[DUMP]", name, line.trim().slice(0, 160));
+  } catch (e) { debug("[DUMP]", name, String(e)); }
+}
 onSwitch(state => { on = state; if (!state) hidePill(); });
-debug("myMusic 0.2 ready");
+debug("myMusic 0.3 ready");
