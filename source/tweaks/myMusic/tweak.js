@@ -75,7 +75,6 @@ function haptic() {
 const SYMBOLS = { "Next track": "forward.fill", "Previous track": "backward.fill", "Play/Pause": "playpause.fill" };
 function feedback(action) {
   try {
-    if (pref("vibrate")) haptic();
     if (pref("animation")) showPill(SYMBOLS[action], "", "whiteColor", 1.2);
   } catch (e) { debug("feedback:", String(e)); hidePill(); }
 }
@@ -103,6 +102,27 @@ function hasMedia() {
   } catch (e) { debug("media:", String(e)); return false; }
 }
 
+// What is playing, to see in the log whether a command really changed it.
+function nowPlaying() {
+  try {
+    const m = cls("SBMediaController").sharedInstance();
+    for (const name of ["nowPlayingTitle", "_nowPlayingTitle"]) {
+      if (m.respondsToSelector_(name)) return String(m.call(name));
+    }
+    return "playing " + String(m.respondsToSelector_("isPlaying") ? m.isPlaying() : "?");
+  } catch (e) { return String(e); }
+}
+
+function run(side, action) {
+  try {
+    const before = nowPlaying();
+    const done = media(action);
+    debug(action, "->", done, "| before:", before);
+    if (done !== false) feedback(action);
+    after(1.5, () => debug("1.5s later:", nowPlaying()));
+  } catch (e) { debug("media:", String(e)); }
+}
+
 // The button being held back: iOS has not been told about it yet.
 const press = { up: null, down: null };
 let count = 0;
@@ -118,13 +138,12 @@ function down(side, modifiers) {
   tell(true, false);
   after(Number(pref("seconds")), () => {
     if (!on || press[side] !== mine) return;
+    // Only vibrate here: the command goes out on release, which iOS does not undo.
     mine.fired = true;
+    mine.action = action;
     tell(true, true);
-    try {
-      const done = media(action);
-      debug("hold", side, action, "->", done);
-      if (done !== false) feedback(action);
-    } catch (e) { debug("media:", String(e)); }
+    if (pref("vibrate")) haptic();
+    debug("held", side, "- release to", action);
   });
   return true;
 }
@@ -148,7 +167,16 @@ for (const [side, name, increase] of [["up", "volumeIncreasePress", true], ["dow
       }
     }
     orig();
+    if (mine && mine.fired && on) after(0.05, () => run(side, mine.action));
   });
 }
 onSwitch(state => { on = state; if (!state) { press.up = press.down = null; hidePill(); } });
-debug("myMusic 0.5 ready");
+debug("myMusic 0.6 ready");
+
+// Lists what SpringBoard can tell about the music, for the log.
+try {
+  if (pref("debug")) {
+    for (const line of String(cls("SBMediaController")._shortMethodDescription()).split("\n"))
+      if (/track|title|nowplayinginfo|isplaying|changetrack/i.test(line)) log("[DUMP]", line.trim().slice(0, 160));
+  }
+} catch (e) { debug("[DUMP]", String(e)); }

@@ -1,7 +1,7 @@
 {
   "id": "gohu.mymusic",
   "name": "myMusic",
-  "version": "0.5",
+  "version": "0.6",
   "author": "gohu",
   "section": "Sound",
   "description": "Hold a volume button to skip, go back or play/pause.",
