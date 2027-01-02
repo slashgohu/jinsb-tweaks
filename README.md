@@ -17,6 +17,10 @@ Blocks the "new iOS update available" alert on iOS betas. Updates are not disabl
 
 Media and ringer sliders that open from the Dynamic Island when you press a volume button.
 
+## myMusic
+
+Hold a volume button to skip, go back or play/pause. The action of each button and the hold time are settings.
+
 ## Build
 
     python3 <jinsb>/tools/make_source.py source -o .
