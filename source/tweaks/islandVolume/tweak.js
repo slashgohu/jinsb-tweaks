@@ -2,6 +2,7 @@
 const ROWS = [["Audio/Video", "speaker.fill"], ["Ringtone", "bell.fill"]];
 const ISLAND = { width: 126, height: 37, top: 11 };
 const HEIGHT = 148;
+const latest = {};          // last volume iOS itself reported, per category
 let on = true, panel = null, stop = null, hideAt = 0, open = false, turn = 0;
 const debug = (...a) => { if (pref("debug")) log(...a); };
 const av = () => cls("AVSystemController").sharedAVSystemController();
@@ -10,10 +11,15 @@ const symbol = name => cls("UIImage").systemImageNamed_(name);
 
 // The current volume, or null where this iOS does not let a script read it.
 function read(category) {
+  if (category in latest) return latest[category];
   try {
     if (category === "Audio/Video") {
       const control = cls("SBVolumeControl").sharedInstance();
       if (control.respondsToSelector_("_effectiveVolume")) return Number(control.call("_effectiveVolume"));
+    }
+    if (category === "Audio/Video") {
+      const session = cls("AVAudioSession").sharedInstance();
+      if (session.respondsToSelector_("outputVolume")) return Number(session.outputVolume());
     }
     const c = av();
     if (c.respondsToSelector_("volumeForCategory:")) return Number(c.call("volumeForCategory:", category));
@@ -104,6 +110,26 @@ function place(row, value) {
   row.percent.setText_(Math.round(row.value * 100) + "%");
 }
 
+// Which of the two volumes the buttons are changing right now.
+function buttonCategory() {
+  try {
+    const name = String(av().attributeForKey_("AVSystemController_AudioCategoryAttribute"));
+    return name === "Ringtone" ? "Ringtone" : "Audio/Video";
+  } catch (e) { debug("category:", String(e)); return "Audio/Video"; }
+}
+
+// iOS hands the new volume to its HUD on each button step: move the matching slider with it.
+function pressed(volume) {
+  const category = buttonCategory();
+  latest[category] = Number(volume);
+  debug("buttons", category, Number(volume).toFixed(2));
+  if (!panel) return;
+  for (const row of panel.rows) {
+    if (row.category === category && !row.slider.isTracking()) place(row, latest[category]);
+  }
+  hideAt = Date.now() + Number(pref("seconds")) * 1000;
+}
+
 // A volume is only written while a finger moves (or has just moved) its slider.
 function tick() {
   for (const row of panel.rows) {
@@ -112,7 +138,7 @@ function tick() {
     const value = Number(row.slider.value());
     const moved = Math.abs(value - row.value) >= 0.01;
     if (moved && (touching || row.touched)) {
-      row.value = row.known = value;
+      row.value = row.known = latest[row.category] = value;
       row.percent.setText_(Math.round(value * 100) + "%");
       av().setVolumeTo_forCategory_(value, row.category);
     }
@@ -149,6 +175,7 @@ for (const name of ["increaseVolume", "decreaseVolume"]) {
 }
 hook("SBVolumeControl", "_presentVolumeHUDWithVolume:", (self, orig, volume) => {
   if (!(on && panel && pref("hidehud"))) orig(volume);
+  if (on) try { pressed(volume); } catch (e) { debug("buttons:", String(e)); }
 });
 onSwitch(state => { on = state; if (!state) remove(); });
-debug("islandVolume 0.3 ready");
+debug("islandVolume 0.4 ready");

@@ -1,7 +1,7 @@
 {
   "id": "gohu.volumesliders",
   "name": "islandVolume",
-  "version": "0.3",
+  "version": "0.4",
   "author": "gohu",
   "section": "Sound",
   "description": "Media and ringer sliders that open from the Dynamic Island.",
