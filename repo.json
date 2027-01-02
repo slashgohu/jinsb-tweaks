@@ -38,12 +38,12 @@
   {
    "id": "gohu.mymusic",
    "name": "myMusic",
-   "version": "0.4",
+   "version": "0.5",
    "author": "gohu",
    "description": "Hold a volume button to skip, go back or play/pause.",
    "section": "Sound",
-   "file": "packages/gohu.mymusic-0.4.json",
-   "sha256": "b549f3ae8200c594183b6d1c9b16b0e2203473724f8387e02615ac1c77e23f3b",
+   "file": "packages/gohu.mymusic-0.5.json",
+   "sha256": "a9547cd60d517847ebc8c5dae5cf1aa9dec54da09bde4be2eeaeb9beeed9dbf1",
    "icon": "icons/gohu.mymusic.png"
   }
  ],

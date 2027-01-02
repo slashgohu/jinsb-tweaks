@@ -1,6 +1,5 @@
 // myMusic - hold a volume button to control what is playing.
-let on = true, both = 0;
-const press = { up: 0, down: 0 }, held = { up: false, down: false };
+let on = true;
 const debug = (...a) => { if (pref("debug")) log(...a); };
 
 // A pill that grows sideways out of the Dynamic Island: a symbol on the left, a short text on the right.
@@ -82,9 +81,9 @@ function feedback(action) {
 }
 
 // Tells islandVolume what the button is doing, so its panel stays out of the way of a hold.
-function tell(holding, fired, volume) {
+function tell(holding, fired) {
   try {
-    const note = JSON.stringify({ t: Date.now(), holding, fired, volume });
+    const note = JSON.stringify({ t: Date.now(), holding, fired, volume: null });
     cls("NSUserDefaults").standardUserDefaults().setObject_forKey_(note, "gohu.mymusic.press");
   } catch (e) { debug("tell:", String(e)); }
 }
@@ -95,107 +94,61 @@ function media(action) {
   return m.changeTrack_eventSource_(action === "Next track" ? 1 : -1, 0);
 }
 
-// The media volume before the press, so a hold does not leave it changed.
-function mediaVolume() {
-  try { return Number(cls("AVAudioSession").sharedInstance().outputVolume()); }
-  catch (e) { debug("volume:", String(e)); return null; }
-}
-function restore(volume) {
-  if (volume === null) return;
-  try { cls("AVSystemController").sharedAVSystemController().setVolumeTo_forCategory_(volume, "Audio/Video"); }
-  catch (e) { debug("restore:", String(e)); }
+// With nothing to control, the buttons work as usual.
+function hasMedia() {
+  try {
+    const m = cls("SBMediaController").sharedInstance();
+    if (m.respondsToSelector_("hasTrack")) return !!m.hasTrack();
+    return !!m.nowPlayingApplication();
+  } catch (e) { debug("media:", String(e)); return false; }
 }
 
-const saved = { up: null, down: null }, fired = { up: false, down: false };
+// The button being held back: iOS has not been told about it yet.
+const press = { up: null, down: null };
+let count = 0;
 
-function down(side, self, upName) {
-  held[side] = true;
-  const mine = ++press[side];
-  fired[side] = false;
-  // Both buttons together are an iOS shortcut (screenshot, power off): leave them alone.
-  if (held.up && held.down) { both++; return; }
+// Returns true when the press is kept from iOS until we know whether it is a hold.
+function down(side, modifiers) {
+  press[side] = null;
+  const other = press[side === "up" ? "down" : "up"];
   const action = pref(side);
-  // Without a release event a short press would count as a hold.
-  if (!on || action === "Nothing" || !self.respondsToSelector_(upName)) return;
-  saved[side] = mediaVolume();
-  const combo = both;
-  tell(true, false, saved[side]);
+  if (!on || other || action === "Nothing" || !hasMedia()) return false;
+  const mine = { id: ++count, modifiers, fired: false, start: Date.now() };
+  press[side] = mine;
+  tell(true, false);
   after(Number(pref("seconds")), () => {
-    if (!on || !held[side] || mine !== press[side] || combo !== both) return;
-    fired[side] = true;
-    tell(true, true, saved[side]);
+    if (!on || press[side] !== mine) return;
+    mine.fired = true;
+    tell(true, true);
     try {
       const done = media(action);
       debug("hold", side, action, "->", done);
       if (done !== false) feedback(action);
     } catch (e) { debug("media:", String(e)); }
-    restore(saved[side]);
   });
+  return true;
 }
 
-function up(side) {
-  held[side] = false;
-  press[side]++;
-  // iOS may have kept raising or lowering the volume while the button was down.
-  if (fired[side]) restore(saved[side]);
-  tell(false, fired[side], saved[side]);
-  fired[side] = false;
-}
-
-// What the press object of SBVolumeHardwareButton says: "down", "up" or null (cannot tell).
-function phaseOf(event) {
-  try {
-    if (!event) return null;
-    let phase = null;
-    if (event.respondsToSelector_("state")) {           // a gesture recognizer
-      const s = Number(event.state());
-      return s === 1 ? "down" : s >= 3 ? "up" : null;
-    }
-    if (event.respondsToSelector_("phase")) phase = Number(event.phase());
-    else if (event.respondsToSelector_("allPresses")) phase = Number(event.allPresses().anyObject().phase());
-    return phase === 0 ? "down" : phase === 3 || phase === 4 ? "up" : null;
-  } catch (e) { debug("phase:", String(e)); return null; }
-}
-
-// Both ways into a press may fire for the same one: the second is ignored.
-const since = { up: 0, down: 0 };
-function pressDown(side, self, upName) {
-  if (held[side] && Date.now() - since[side] < 150) return;
-  since[side] = Date.now();
-  down(side, self, upName);
-}
-function pressUp(side) { if (held[side]) up(side); }
-
-for (const [side, name] of [["up", "volumeIncreasePress"], ["down", "volumeDecreasePress"]]) {
+for (const [side, name, increase] of [["up", "volumeIncreasePress", true], ["down", "volumeDecreasePress", false]]) {
   hook("SBVolumeHardwareButtonActions", name + "DownWithModifiers:", (self, orig, modifiers) => {
-    try { debug("actions down", side); pressDown(side, self, name + "Up"); } catch (e) { debug("down:", String(e)); }
-    orig(modifiers);
+    let kept = false;
+    try { kept = down(side, modifiers); } catch (e) { debug("down:", String(e)); }
+    if (!kept) orig(modifiers);
   });
   hook("SBVolumeHardwareButtonActions", name + "Up", (self, orig) => {
+    const mine = press[side];
+    press[side] = null;
+    if (mine) {
+      debug("released", side, "after", ((Date.now() - mine.start) / 1000).toFixed(2) + "s", mine.fired ? "(hold)" : "(click)");
+      tell(false, mine.fired);
+      // A click: hand it to iOS now, so the volume moves one step as usual.
+      if (!mine.fired) {
+        try { self._handleVolumeButtonDownForIncrease_modifiers_(increase, mine.modifiers); }
+        catch (e) { debug("replay:", String(e)); }
+      }
+    }
     orig();
-    debug("actions up", side);
-    pressUp(side);
-  });
-  hook("SBVolumeHardwareButton", name + ":", (self, orig, event) => {
-    try {
-      const phase = phaseOf(event);
-      debug("button", side, String(phase), event ? String(event.description()).slice(0, 160) : "no event");
-      // the release arrives through this same method, so it counts as the "up" one
-      if (phase === "down") pressDown(side, self, name + ":");
-      else if (phase === "up") pressUp(side);
-    } catch (e) { debug("button:", String(e)); }
-    orig(event);
   });
 }
-
-// Which of these this iOS has, for the log.
-for (const name of ["SBVolumeHardwareButton", "SBVolumeHardwareButtonActions"]) {
-  try {
-    const c = cls(name);
-    if (!c) { debug("[DUMP]", name, "missing"); continue; }
-    for (const line of String(c._shortMethodDescription()).split("\n"))
-      if (/volume/i.test(line)) debug("[DUMP]", name, line.trim().slice(0, 160));
-  } catch (e) { debug("[DUMP]", name, String(e)); }
-}
-onSwitch(state => { on = state; if (!state) hidePill(); });
-debug("myMusic 0.4 ready");
+onSwitch(state => { on = state; if (!state) { press.up = press.down = null; hidePill(); } });
+debug("myMusic 0.5 ready");
