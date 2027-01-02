@@ -132,6 +132,12 @@ function pressed(volume) {
 
 // A volume is only written while a finger moves (or has just moved) its slider.
 function tick() {
+  const press = musicPress();
+  if (press && press.holding && press.fired) {           // the hold became a music command
+    if (press.volume !== null) latest["Audio/Video"] = press.volume;
+    close();
+    return;
+  }
   for (const row of panel.rows) {
     const touching = row.slider.isTracking();
     if (touching) hideAt = Date.now() + Number(pref("seconds")) * 1000;
@@ -145,6 +151,37 @@ function tick() {
     row.touched = touching;
   }
   if (Date.now() > hideAt) close();
+}
+
+// What myMusic last said about the buttons (nothing if it is not installed or the note is old).
+function musicPress() {
+  try {
+    const note = cls("NSUserDefaults").standardUserDefaults().stringForKey_("gohu.mymusic.press");
+    const press = note ? JSON.parse(String(note)) : null;
+    return press && Date.now() - press.t < 5000 ? press : null;
+  } catch (e) { debug("music:", String(e)); return null; }
+}
+
+// While a button is held for myMusic, wait: open only if it turns out to be a short press.
+let waiting = false;
+function buttonShow() {
+  const press = musicPress();
+  if (open || !press) return show();
+  if (waiting) return;
+  waiting = true;
+  const check = () => {
+    const now = musicPress();
+    if (now && now.fired) {
+      waiting = false;
+      if (now.volume !== null) latest["Audio/Video"] = now.volume;
+    } else if (now && now.holding) {
+      after(0.1, check);
+    } else {
+      waiting = false;
+      show();
+    }
+  };
+  check();
 }
 
 function show() {
@@ -171,11 +208,11 @@ function show() {
 }
 
 for (const name of ["increaseVolume", "decreaseVolume"]) {
-  hook("SBVolumeControl", name, (self, orig) => { orig(); after(0.02, show); });
+  hook("SBVolumeControl", name, (self, orig) => { orig(); after(0.02, buttonShow); });
 }
 hook("SBVolumeControl", "_presentVolumeHUDWithVolume:", (self, orig, volume) => {
   if (!(on && panel && pref("hidehud"))) orig(volume);
   if (on) try { pressed(volume); } catch (e) { debug("buttons:", String(e)); }
 });
 onSwitch(state => { on = state; if (!state) remove(); });
-debug("islandVolume 0.4 ready");
+debug("islandVolume 0.5 ready");

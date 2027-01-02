@@ -81,6 +81,14 @@ function feedback(action) {
   } catch (e) { debug("feedback:", String(e)); hidePill(); }
 }
 
+// Tells islandVolume what the button is doing, so its panel stays out of the way of a hold.
+function tell(holding, fired, volume) {
+  try {
+    const note = JSON.stringify({ t: Date.now(), holding, fired, volume });
+    cls("NSUserDefaults").standardUserDefaults().setObject_forKey_(note, "gohu.mymusic.press");
+  } catch (e) { debug("tell:", String(e)); }
+}
+
 function media(action) {
   const m = cls("SBMediaController").sharedInstance();
   if (action === "Play/Pause") return m.togglePlayPauseForEventSource_(0);
@@ -111,9 +119,11 @@ function down(side, self, upName) {
   if (!on || action === "Nothing" || !self.respondsToSelector_(upName)) return;
   saved[side] = mediaVolume();
   const combo = both;
+  tell(true, false, saved[side]);
   after(Number(pref("seconds")), () => {
     if (!on || !held[side] || mine !== press[side] || combo !== both) return;
     fired[side] = true;
+    tell(true, true, saved[side]);
     try {
       const done = media(action);
       debug("hold", side, action, "->", done);
@@ -128,6 +138,7 @@ function up(side) {
   press[side]++;
   // iOS may have kept raising or lowering the volume while the button was down.
   if (fired[side]) restore(saved[side]);
+  tell(false, fired[side], saved[side]);
   fired[side] = false;
 }
 
@@ -187,4 +198,4 @@ for (const name of ["SBVolumeHardwareButton", "SBVolumeHardwareButtonActions"]) 
   } catch (e) { debug("[DUMP]", name, String(e)); }
 }
 onSwitch(state => { on = state; if (!state) hidePill(); });
-debug("myMusic 0.3 ready");
+debug("myMusic 0.4 ready");

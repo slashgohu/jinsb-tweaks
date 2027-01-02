@@ -27,23 +27,23 @@
   {
    "id": "gohu.volumesliders",
    "name": "islandVolume",
-   "version": "0.4",
+   "version": "0.5",
    "author": "gohu",
    "description": "Media and ringer sliders that open from the Dynamic Island.",
    "section": "Sound",
-   "file": "packages/gohu.volumesliders-0.4.json",
-   "sha256": "a89aa0d382004bede31d5d1251dd0200e68b56b064da72bed90596e242caca0f",
+   "file": "packages/gohu.volumesliders-0.5.json",
+   "sha256": "09a3cb8abe9743e77075669d364095ecbd1f1ecadd3928fecfd2d7fe5e79053a",
    "icon": "icons/gohu.volumesliders.png"
   },
   {
    "id": "gohu.mymusic",
    "name": "myMusic",
-   "version": "0.3",
+   "version": "0.4",
    "author": "gohu",
    "description": "Hold a volume button to skip, go back or play/pause.",
    "section": "Sound",
-   "file": "packages/gohu.mymusic-0.3.json",
-   "sha256": "c1459bc458f622ddea4cc805b59d18bf853488fae30a9af82d4db46f3b5cc5b1",
+   "file": "packages/gohu.mymusic-0.4.json",
+   "sha256": "b549f3ae8200c594183b6d1c9b16b0e2203473724f8387e02615ac1c77e23f3b",
    "icon": "icons/gohu.mymusic.png"
   }
  ],
