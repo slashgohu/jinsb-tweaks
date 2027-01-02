@@ -14,6 +14,17 @@
    "icon": "icons/br.tweak.nobetabanner.png"
   },
   {
+   "id": "gohu.islandbattery",
+   "name": "islandBattery",
+   "version": "0.1",
+   "author": "gohu",
+   "description": "Shows the battery level from the Dynamic Island when you plug in the charger.",
+   "section": "System",
+   "file": "packages/gohu.islandbattery-0.1.json",
+   "sha256": "1f4316fc1a720e28000cd8539284bb45aac6769b8a351348339c6b0bb10845d9",
+   "icon": "icons/gohu.islandbattery.png"
+  },
+  {
    "id": "gohu.volumesliders",
    "name": "islandVolume",
    "version": "0.4",
@@ -27,12 +38,12 @@
   {
    "id": "gohu.mymusic",
    "name": "myMusic",
-   "version": "0.1",
+   "version": "0.2",
    "author": "gohu",
    "description": "Hold a volume button to skip, go back or play/pause.",
    "section": "Sound",
-   "file": "packages/gohu.mymusic-0.1.json",
-   "sha256": "f0b6389b57242d2aaef4ea84283462cb58da0aa345828c74e5470533f26cfff2",
+   "file": "packages/gohu.mymusic-0.2.json",
+   "sha256": "646f6670a13140e2a4cea596c8f9a646ba2fdbb7b23c9e69ca6d783a38cb4a1b",
    "icon": "icons/gohu.mymusic.png"
   }
  ],

@@ -1,14 +1,61 @@
 {
   "id": "gohu.mymusic",
   "name": "myMusic",
-  "version": "0.1",
+  "version": "0.2",
   "author": "gohu",
   "section": "Sound",
   "description": "Hold a volume button to skip, go back or play/pause.",
   "prefs": [
-    { "key": "up", "title": "Hold volume up", "kind": "choice", "default": "Next track", "options": ["Next track", "Previous track", "Play/Pause", "Nothing"] },
-    { "key": "down", "title": "Hold volume down", "kind": "choice", "default": "Previous track", "options": ["Next track", "Previous track", "Play/Pause", "Nothing"] },
-    { "key": "seconds", "title": "Hold time (seconds)", "kind": "slider", "default": 0.8, "min": 0.3, "max": 3, "step": 0.1 },
-    { "key": "debug", "title": "Write to the log", "kind": "switch", "default": true }
+    {
+      "key": "up",
+      "title": "Hold volume up",
+      "kind": "choice",
+      "default": "Next track",
+      "options": [
+        "Next track",
+        "Previous track",
+        "Play/Pause",
+        "Nothing"
+      ]
+    },
+    {
+      "key": "down",
+      "title": "Hold volume down",
+      "kind": "choice",
+      "default": "Previous track",
+      "options": [
+        "Next track",
+        "Previous track",
+        "Play/Pause",
+        "Nothing"
+      ]
+    },
+    {
+      "key": "seconds",
+      "title": "Hold time (seconds)",
+      "kind": "slider",
+      "default": 0.8,
+      "min": 0.3,
+      "max": 3,
+      "step": 0.1
+    },
+    {
+      "key": "animation",
+      "title": "Dynamic Island animation",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "vibrate",
+      "title": "Vibrate",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "debug",
+      "title": "Write to the log",
+      "kind": "switch",
+      "default": true
+    }
   ]
 }
